@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { Bot, InlineKeyboard } from "grammY";
+import { Bot, InlineKeyboard } from "grammy";
 import { config } from "./config";
 import { createServer } from "http";
 
@@ -28,13 +28,13 @@ bot.command("start", async (ctx) => {
         type: "web_app",
         text: "Open Web App",
         web_app: {
-          url: config.webWebAppUrl,
+          url: config.webAppUrl,
         },
       },
     });
   }
 
-  const targetUrl = buildWebAppUrl(config.webWebAppUrl, startParam);
+  const targetUrl = buildWebAppUrl(config.webAppUrl, startParam);
   const keyboard = new InlineKeyboard().webApp("Open Web App", targetUrl);
 
   const startParamMessage = startParam
