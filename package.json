@@ -1,13 +1,14 @@
 {
-  "name": "start-bot",
+  "name": "telegram-bot",
   "version": "1.0.0",
-  "private": true,
+  "main": "dist/main.js",
   "scripts": {
     "build": "tsc",
     "start": "node dist/main.js"
   },
   "dependencies": {
-    "grammy": "^1.35.0"
+    "grammy": "^1.32.0",
+    "dotenv": "^16.4.5"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
