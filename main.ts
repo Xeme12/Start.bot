@@ -28,13 +28,13 @@ bot.command("start", async (ctx) => {
         type: "web_app",
         text: "Open Web App",
         web_app: {
-          url: config.webAppUrl,
+          url: config.webAppurl,
         },
       },
     });
   }
 
-  const targetUrl = buildWebAppUrl(config.webAppUrl, startParam);
+  const targetUrl = buildWebAppUrl(config.webAppurl, startParam);
   const keyboard = new InlineKeyboard().webApp("Open Web App", targetUrl);
 
   const startParamMessage = startParam
