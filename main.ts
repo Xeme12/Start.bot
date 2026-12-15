@@ -1,0 +1,48 @@
+import "dotenv/config";
+import { Bot, InlineKeyboard } from "grammy";
+import { config } from "./config";
+
+const bot = new Bot(config.botToken);
+
+function buildWebAppUrl(baseUrl: string, startParam?: string): string {
+  if (!startParam) {
+    return baseUrl;
+  }
+
+  const url = new URL(baseUrl);
+  url.searchParams.set("start_param", startParam);
+  return url.toString();
+}
+
+bot.command("start", async (ctx) => {
+  const startParam = typeof ctx.match === "string" && ctx.match.trim().length > 0
+    ? ctx.match.trim()
+    : undefined;
+
+  if (ctx.chat) {
+    await ctx.setChatMenuButton({
+      chat_id: ctx.chat.id,
+      menu_button: {
+        type: "web_app",
+        text: "Open Web App",
+        web_app: {
+          url: config.webAppUrl,
+        },
+      },
+    });
+  }
+
+  const targetUrl = buildWebAppUrl(config.webAppUrl, startParam);
+  const keyboard = new InlineKeyboard().webApp("Open Web App", targetUrl);
+
+  await ctx.reply(
+    startParam
+      ? `Welcome! Parameter received: ${startParam}`
+      : "Welcome! I'm a bot that can open a web app for you.",
+    {
+      reply_markup: keyboard,
+    }
+  );
+});
+
+bot.start();
