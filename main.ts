@@ -1,7 +1,7 @@
 import "dotenv/config";
+import { createServer } from "http";
 import { Bot, InlineKeyboard } from "grammy";
 import { config } from "./config";
-import { createServer } from "http";
 
 const bot = new Bot(config.botToken);
 
@@ -21,6 +21,11 @@ bot.command("start", async (ctx) => {
       ? ctx.match.trim()
       : undefined;
 
+  if (!config.webAppUrl) {
+    await ctx.reply("WebApp URL is not configured.");
+    return;
+  }
+
   if (ctx.chat) {
     await ctx.setChatMenuButton({
       chat_id: ctx.chat.id,
@@ -28,29 +33,37 @@ bot.command("start", async (ctx) => {
         type: "web_app",
         text: "Open Web App",
         web_app: {
-          url: config.webAppurl,
+          url: config.webAppUrl,
         },
       },
     });
   }
 
-  const targetUrl = buildWebAppUrl(config.webAppurl, startParam);
+  const targetUrl = buildWebAppUrl(config.webAppUrl, startParam);
   const keyboard = new InlineKeyboard().webApp("Open Web App", targetUrl);
 
-  const startParamMessage = startParam
-    ? `Welcome! Parameter received: ${startParam}`
-    : "Welcome! I'm a bot that can open a web app for you.";
-
-  await ctx.reply(startParamMessage, {
-    reply_markup: keyboard,
-  });
+  await ctx.reply(
+    startParam
+      ? `Welcome! Parameter received: ${startParam}`
+      : "Welcome! I'm a bot that can open a web app for you.",
+    {
+      reply_markup: keyboard,
+    }
+  );
 });
 
-bot.start();
+bot.catch((err) => {
+  console.error("Bot error:", err.error ?? err);
+});
+
+const port = Number(process.env.PORT) || 3000;
 
 createServer((req, res) => {
   res.writeHead(200, { "Content-Type": "text/plain" });
   res.end("Bot is running");
-}).listen(process.env.PORT || 3000, () => {
-  console.log("HTTP server listening on port", process.env.PORT || 3000);
+}).listen(port, () => {
+  console.log("HTTP server listening on port", port);
+  void bot.start({
+    drop_pending_updates: true,
+  });
 });
