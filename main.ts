@@ -1,6 +1,7 @@
 import "dotenv/config";
-import { Bot, InlineKeyboard } from "grammy";
+import { Bot, InlineKeyboard } from "grammY";
 import { config } from "./config";
+import { createServer } from "http";
 
 const bot = new Bot(config.botToken);
 
@@ -15,9 +16,10 @@ function buildWebAppUrl(baseUrl: string, startParam?: string): string {
 }
 
 bot.command("start", async (ctx) => {
-  const startParam = typeof ctx.match === "string" && ctx.match.trim().length > 0
-    ? ctx.match.trim()
-    : undefined;
+  const startParam =
+    typeof ctx.match === "string" && ctx.match.trim().length > 0
+      ? ctx.match.trim()
+      : undefined;
 
   if (ctx.chat) {
     await ctx.setChatMenuButton({
@@ -26,28 +28,25 @@ bot.command("start", async (ctx) => {
         type: "web_app",
         text: "Open Web App",
         web_app: {
-          url: config.webAppUrl,
+          url: config.webWebAppUrl,
         },
       },
     });
   }
 
-  const targetUrl = buildWebAppUrl(config.webAppUrl, startParam);
+  const targetUrl = buildWebAppUrl(config.webWebAppUrl, startParam);
   const keyboard = new InlineKeyboard().webApp("Open Web App", targetUrl);
 
-  await ctx.reply(
-    startParam
-      ? `Welcome! Parameter received: ${startParam}`
-      : "Welcome! I'm a bot that can open a web app for you.",
-    {
-      reply_markup: keyboard,
-    }
-  );
+  const startParamMessage = startParam
+    ? `Welcome! Parameter received: ${startParam}`
+    : "Welcome! I'm a bot that can open a web app for you.";
+
+  await ctx.reply(startParamMessage, {
+    reply_markup: keyboard,
+  });
 });
 
 bot.start();
-
-import { createServer } from "http";
 
 createServer((req, res) => {
   res.writeHead(200, { "Content-Type": "text/plain" });
